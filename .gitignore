@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+.dbg/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+logs/
+**/logs/
+*.log
+*.pdb
+publish/
+artifacts/

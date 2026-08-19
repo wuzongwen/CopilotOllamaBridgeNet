@@ -1,0 +1,170 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CopilotOllamaBridge.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
+        x:Class="CopilotOllamaBridge.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Width="1100" Height="720" MinWidth="900" MinHeight="600"
+        Title="Copilot Ollama Bridge 管理器">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="TextBox#RuntimeLogTextBox">
+            <Setter Property="Background" Value="#111111"/>
+        </Style>
+        <Style Selector="TextBox#RuntimeLogTextBox:pointerover">
+            <Setter Property="Background" Value="#111111"/>
+        </Style>
+        <Style Selector="TextBox#RuntimeLogTextBox:focus">
+            <Setter Property="Background" Value="#111111"/>
+        </Style>
+        <Style Selector="TextBox#RuntimeLogTextBox /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#111111"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="TextBox#RuntimeLogTextBox:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#111111"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="TextBox#RuntimeLogTextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#111111"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="TextBox#RuntimeLogTextBox:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#111111"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+        <Border Grid.Row="0" Padding="16" CornerRadius="10" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Text="Copilot Ollama Bridge" FontSize="24" FontWeight="SemiBold"/>
+                    <TextBlock Text="统一管理 OpenAI / Anthropic 兼容接口，并通过 Ollama API 对外提供模型" Opacity="0.7"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="{Binding StatusFontSize}" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+        <TabControl Grid.Row="1" Margin="0,16,0,16">
+            <TabItem Header="接口与模型">
+                <Grid ColumnDefinitions="280,12,*" Margin="12">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="上游接口" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <ListBox Grid.Row="1" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}">
+                            <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="4"><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Protocol}" Opacity="0.65"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0"><Button Content="新增" Command="{Binding AddProviderCommand}"/><Button Content="删除" Command="{Binding DeleteProviderCommand}"/></StackPanel>
+                    </Grid>
+                    <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" Padding="0,0,15,0">
+                        <StackPanel Spacing="10" HorizontalAlignment="Stretch">
+                            <TextBlock Text="接口配置" FontSize="18" FontWeight="SemiBold"/>
+                            <TextBlock Text="名称"/><TextBox Text="{Binding SelectedProvider.Name}" MaxLength="100"/>
+                            <TextBlock Text="协议"/><ComboBox ItemsSource="{Binding Protocols}" SelectedItem="{Binding SelectedProvider.Protocol}"/>
+                            <TextBlock Text="基础地址"/><TextBox Text="{Binding SelectedProvider.BaseUrl}" MaxLength="2048"/>
+                            <TextBlock Text="API Key"/><TextBox Text="{Binding SelectedProvider.ApiKey}" PasswordChar="●" MaxLength="4096"/>
+                            <CheckBox Content="启用此接口" IsChecked="{Binding SelectedProvider.IsEnabled}"/>
+                            <Button Content="保存接口" Command="{Binding SaveProviderCommand}" HorizontalAlignment="Left"/>
+                            <Separator Margin="0,8"/>
+                            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="该接口的模型" FontSize="18" FontWeight="SemiBold"/><Button Grid.Column="1" Content="新增模型" Command="{Binding AddModelCommand}"/></Grid>
+                            <ListBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" Height="130">
+                                <ListBox.ItemTemplate><DataTemplate><Grid ColumnDefinitions="*,*"><TextBlock Text="{Binding PublicName}"/><TextBlock Grid.Column="1" Text="{Binding UpstreamName}" Opacity="0.7"/></Grid></DataTemplate></ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Spacing="10" IsVisible="{Binding IsModelEditorVisible}">
+                                <TextBlock Text="公开模型名（Copilot/Ollama 使用）"/><TextBox Text="{Binding SelectedModel.PublicName}" MaxLength="200"/>
+                                <TextBlock Text="上游实际模型名"/><TextBox Text="{Binding SelectedModel.UpstreamName}" MaxLength="200"/>
+                                <CheckBox Content="启用此模型" IsChecked="{Binding SelectedModel.IsEnabled}"/>
+                                <TextBlock Text="Copilot 模型能力" FontWeight="SemiBold"/>
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <CheckBox Content="工具调用（Agent）" IsChecked="{Binding SelectedModel.SupportsTools}"/>
+                                    <CheckBox Content="视觉（图片输入）" IsChecked="{Binding SelectedModel.SupportsVision}"/>
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,16,*">
+                                    <StackPanel>
+                                        <TextBlock Text="上下文大小（Token）"/>
+                                        <NumericUpDown Value="{Binding SelectedModel.ContextLength}" Minimum="1024" Maximum="4194304" Increment="1024" FormatString="0" ParsingNumberStyle="Integer"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="最大输出 Token 数"/>
+                                        <NumericUpDown Value="{Binding SelectedModel.MaxOutputTokens}" Minimum="1" Maximum="1048576" Increment="1024" FormatString="0" ParsingNumberStyle="Integer"/>
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="保存模型" Command="{Binding SaveModelCommand}"/>
+                                    <Button Content="删除模型" Command="{Binding DeleteModelCommand}" IsVisible="{Binding CanDeleteSelectedModel}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem Header="服务设置">
+                <StackPanel Margin="24" Spacing="10" MaxWidth="640" HorizontalAlignment="Left">
+                    <TextBlock Text="Ollama 兼容服务" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="监听地址"/><TextBox Text="{Binding ListenAddress}" MaxLength="255"/>
+                    <TextBlock Text="监听端口"/><NumericUpDown Value="{Binding ListenPort}" Minimum="1" Maximum="65535" FormatString="0" ParsingNumberStyle="Integer"/>
+                    <TextBlock Text="上游代理地址（留空为直连，例如 http://127.0.0.1:7890）"/><TextBox Text="{Binding OutboundProxy}" MaxLength="2048"/>
+                    <CheckBox Content="开机自动启动" IsChecked="{Binding AutoStartEnabled}"/>
+                    <CheckBox Content="启动后直接最小化到托盘" IsChecked="{Binding StartMinimized}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="保存设置" Command="{Binding SaveSettingsCommand}"/>
+                        <Button Content="重启代理服务" Command="{Binding RestartProxyCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="提供端点：/api/tags、/api/chat、/v1/models、/v1/chat/completions" TextWrapping="Wrap" Opacity="0.7"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="运行日志">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
+                        <TextBlock Text="运行记录与外部请求" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="打开日志目录" Command="{Binding OpenLogDirectoryCommand}" Margin="0,0,8,0"/>
+                        <Button Grid.Column="2" Content="清空显示" Command="{Binding ClearLogsCommand}"/>
+                    </Grid>
+                    <Border Grid.Row="1" Background="#111111" CornerRadius="6" Padding="10">
+                        <TextBox x:Name="RuntimeLogTextBox"
+                                 Text="{Binding LogText}"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="NoWrap"
+                                 Background="#111111"
+                                 Foreground="#D4D4D4"
+                                 BorderThickness="0"
+                                 FontFamily="Consolas"
+                                 FontSize="13"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 TextChanged="RuntimeLogTextBox_OnTextChanged">
+                            <TextBox.Resources>
+                                <SolidColorBrush x:Key="TextControlBackground">#111111</SolidColorBrush>
+                                <SolidColorBrush x:Key="TextControlBackgroundPointerOver">#111111</SolidColorBrush>
+                                <SolidColorBrush x:Key="TextControlBackgroundFocused">#111111</SolidColorBrush>
+                                <SolidColorBrush x:Key="TextControlBackgroundDisabled">#111111</SolidColorBrush>
+                                <SolidColorBrush x:Key="TextControlBorderBrush">Transparent</SolidColorBrush>
+                                <SolidColorBrush x:Key="TextControlBorderBrushPointerOver">Transparent</SolidColorBrush>
+                                <SolidColorBrush x:Key="TextControlBorderBrushFocused">Transparent</SolidColorBrush>
+                                <SolidColorBrush x:Key="TextControlBorderBrushDisabled">Transparent</SolidColorBrush>
+                            </TextBox.Resources>
+                        </TextBox>
+                    </Border>
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding LogDirectory, StringFormat='日志目录：{0}'}" Opacity="0.7" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" Content="自动滚动" IsChecked="{Binding AutoScrollLogs}"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock Grid.Row="2" Text="关闭窗口时程序继续在托盘运行；从托盘菜单可重新打开或退出。" Opacity="0.65"/>
+    </Grid>
+
+</Window>

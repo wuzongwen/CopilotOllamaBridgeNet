@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CopilotOllamaBridge/CopilotOllamaBridge.csproj" />
+  </Folder>
+</Solution>
