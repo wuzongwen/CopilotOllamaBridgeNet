@@ -4,6 +4,9 @@
 
 > 本项目不是 Ollama 本体，也不会在本地运行模型。它负责模型发现、公开名称映射、请求路由和协议转换。
 
+![Copilot Ollama Bridge 使用效果](images/demo.png)
+![Copilot Ollama Bridge 使用效果](images/demo2.png)
+
 ## 快速开始
 
 ### 使用发布包
